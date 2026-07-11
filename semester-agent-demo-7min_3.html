@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Semester Planning Agent — Interactive Concept Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F6F1E7; --card:#FFFFFF; --edge:#E3D9C4; --ink:#26324B; --mut:#7A8296;
+  --blue:#3563E9; --red:#D64545; --grn:#2E9E5B; --yel:#FFD84D; --yelsoft:#FFF3C4;
+  --disp:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --hand:'Caveat',cursive;
+  --shadow:0 2px 6px rgba(38,50,75,.08),0 10px 24px rgba(38,50,75,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--body);overflow:hidden;
+  background-image:radial-gradient(rgba(38,50,75,.10) 1px, transparent 1px);
+  background-size:26px 26px;
+  animation:paperdrift 140s linear infinite;
+}
+@keyframes paperdrift{to{background-position:260px 130px}}
+button{font-family:inherit;cursor:pointer}
+::selection{background:var(--yel)}
+
+/* ---------- ambient desk life ---------- */
+#ambient{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.dwalk{position:absolute;bottom:6px;left:0;animation:stroll 46s linear infinite}
+@keyframes stroll{from{transform:translateX(-70px)}to{transform:translateX(104vw)}}
+.doodle{position:relative;width:40px;height:66px;animation:dbob .62s ease-in-out infinite}
+@keyframes dbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.wq{position:absolute;top:-28px;left:2px;font-family:var(--hand);font-size:27px;font-weight:700;color:var(--blue);animation:wqbob 1.5s ease-in-out infinite}
+@keyframes wqbob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-8px) rotate(6deg)}}
+.dhead{position:absolute;top:0;left:11px;width:15px;height:15px;border:2.5px solid var(--ink);border-radius:50%;background:var(--card)}
+.dbody{position:absolute;top:15px;left:17px;width:2.5px;height:22px;background:var(--ink)}
+.dpack{position:absolute;top:17px;left:6px;width:10px;height:13px;border:2.5px solid var(--ink);border-radius:3px;background:#F2B8A2}
+.darm{position:absolute;top:17px;left:17px;width:2.5px;height:15px;background:var(--ink);transform-origin:top center;animation:swingA .62s ease-in-out infinite}
+.darm.b{animation-name:swingB}
+@keyframes swingA{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}
+@keyframes swingB{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+.dleg{position:absolute;top:36px;left:17px;width:2.5px;height:21px;background:var(--ink);transform-origin:top center;animation:swingB .62s ease-in-out infinite}
+.dleg.b{animation-name:swingA}
+.plane{position:absolute;top:15vh;left:0;animation:fly 32s linear infinite;animation-delay:-7s}
+@keyframes fly{from{transform:translateX(-90px)}to{transform:translateX(106vw)}}
+.planein{animation:wave 3.6s ease-in-out infinite alternate}
+@keyframes wave{from{transform:translateY(-15px) rotate(4deg)}to{transform:translateY(15px) rotate(-7deg)}}
+.pbody{width:0;height:0;border-left:30px solid rgba(53,99,233,.75);border-top:7px solid transparent;border-bottom:11px solid transparent;position:relative}
+.pbody::after{content:"";position:absolute;left:-30px;top:0;border-left:21px solid rgba(38,50,75,.30);border-top:5px solid transparent;border-bottom:8px solid transparent}
+.scloud{position:absolute;width:96px;height:26px;border:2.5px solid rgba(38,50,75,.15);border-radius:30px;background:rgba(255,255,255,.45);animation:drift linear infinite}
+.scloud::before{content:"";position:absolute;left:20px;top:-14px;width:36px;height:26px;border:2.5px solid rgba(38,50,75,.15);border-bottom:none;border-radius:20px 20px 0 0;background:rgba(255,255,255,.45)}
+@keyframes drift{from{transform:translateX(-150px)}to{transform:translateX(108vw)}}
+.dsun{position:absolute;top:88px;right:58px;width:34px;height:34px;border:2.5px solid rgba(224,166,58,.65);border-radius:50%;background:rgba(255,216,77,.28)}
+.dsun .rays{position:absolute;inset:-13px;animation:sunspin 30s linear infinite}
+.dsun .rays span{position:absolute;left:calc(50% - 1.25px);top:0;width:2.5px;height:9px;border-radius:2px;background:rgba(224,166,58,.65);transform-origin:1.25px 30px}
+@keyframes sunspin{to{transform:rotate(360deg)}}
+.coffee{position:absolute;bottom:14px;right:28px;width:30px;height:24px;border:2.5px solid var(--ink);border-radius:0 0 9px 9px;background:var(--card)}
+.coffee::after{content:"";position:absolute;right:-12px;top:3px;width:9px;height:11px;border:2.5px solid var(--ink);border-left:none;border-radius:0 8px 8px 0}
+.steam{position:absolute;bottom:42px;width:3px;height:14px;border-radius:3px;background:rgba(38,50,75,.28);animation:rise 2.4s ease-in-out infinite}
+.steam.s1{right:48px}.steam.s2{right:40px;animation-delay:.8s}.steam.s3{right:32px;animation-delay:1.6s}
+@keyframes rise{0%{transform:translateY(7px) scaleY(.6);opacity:0}40%{opacity:.7}100%{transform:translateY(-15px) skewX(9deg);opacity:0}}
+
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;z-index:2}
+.screen.active{display:flex}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;gap:14px;padding:14px 28px;flex-shrink:0;border-bottom:2px solid var(--ink)}
+.logo{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo .dot{color:var(--blue)}
+.badge{font-family:var(--disp);font-size:11px;font-weight:600;color:var(--ink);background:var(--yel);
+  border:1.5px solid var(--ink);border-radius:6px;padding:3px 10px;letter-spacing:.8px;transform:rotate(-1deg)}
+.spacer{flex:1}
+.hint{font-size:12px;color:var(--mut)}
+.hint kbd{border:1.5px solid var(--edge);background:var(--card);border-radius:5px;padding:1px 7px;font-size:11px;color:var(--ink)}
+
+/* ---------- shared bits ---------- */
+.stamp{display:inline-block;font-family:var(--disp);font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  border:3px solid currentColor;border-radius:8px;padding:5px 14px;transform:rotate(-6deg);opacity:0}
+.stamp.slam{animation:slam .5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes slam{0%{opacity:0;transform:rotate(-14deg) scale(2.6)}60%{opacity:1;transform:rotate(-6deg) scale(.94)}100%{opacity:1;transform:rotate(-6deg) scale(1)}}
+.hl{background:linear-gradient(transparent 42%, var(--yel) 42%, var(--yel) 88%, transparent 88%)}
+
+.bigbtn{background:var(--ink);color:var(--paper);font-family:var(--disp);font-weight:600;font-size:15px;
+  padding:14px 30px;border:none;border-radius:10px;box-shadow:var(--shadow);transition:.15s;letter-spacing:.3px}
+.bigbtn:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(38,50,75,.2)}
+.bigbtn.blue{background:var(--blue)}
+.bigbtn.green{background:var(--grn)}
+
+/* ---------- landing ---------- */
+#landing .wrap{flex:1;display:flex;align-items:center;justify-content:center;gap:56px;padding:30px 60px}
+.hero{max-width:520px}
+.hero .eyebrow{font-family:var(--hand);font-size:26px;color:var(--blue);transform:rotate(-1.5deg);display:inline-block;margin-bottom:6px;opacity:0;animation:up .6s .1s forwards}
+.hero h1{font-family:var(--disp);font-weight:700;font-size:clamp(34px,4vw,52px);line-height:1.08;opacity:0;animation:up .6s .25s forwards}
+.hero h1 .sweep{position:relative;white-space:nowrap}
+.hero h1 .sweep::after{content:"";position:absolute;left:-2%;bottom:8%;height:38%;width:0;background:var(--yel);z-index:-1;animation:sweep .7s 1s forwards}
+@keyframes sweep{to{width:104%}}
+.hero p.tag{margin-top:18px;font-size:16.5px;line-height:1.65;color:var(--ink);max-width:46ch;opacity:0;animation:up .6s .4s forwards}
+.hero p.def{margin-top:16px;font-size:13.5px;line-height:1.7;color:var(--mut);max-width:50ch;opacity:0;animation:up .6s .55s forwards}
+.hero p.def b{color:var(--ink)}
+.hero .loopline{margin-top:22px;font-family:var(--disp);font-weight:600;font-size:14px;letter-spacing:.5px;opacity:0;animation:up .6s .7s forwards}
+.hero .loopline span{padding:3px 10px;border:1.5px solid var(--edge);border-radius:20px;background:var(--card);margin-right:6px}
+.hero .loopline .it{border-color:var(--blue);color:var(--blue)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.file{width:min(440px,42vw);background:var(--card);border:1.5px solid var(--edge);border-radius:14px;padding:24px 26px;
+  box-shadow:var(--shadow);transform:rotate(.8deg);animation:float 5.5s ease-in-out infinite, up .6s .5s backwards}
+@keyframes float{0%,100%{transform:rotate(.8deg) translateY(0)}50%{transform:rotate(.8deg) translateY(-7px)}}
+.file .tab{position:absolute;top:-14px;left:26px;background:var(--yelsoft);border:1.5px solid var(--edge);border-bottom:none;
+  border-radius:8px 8px 0 0;font-family:var(--disp);font-weight:600;font-size:12px;padding:4px 14px;letter-spacing:1px}
+.file{position:relative}
+.frow{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--edge);font-size:13.5px;align-items:baseline}
+.frow:last-of-type{border-bottom:none}
+.frow .k{color:var(--mut);flex-shrink:0}
+.frow .v{text-align:right;font-weight:500}
+.ok{color:var(--grn)} .bad{color:var(--red)} .warn{color:#B07D18} .info{color:var(--blue)}
+.file .note{font-family:var(--hand);font-size:20px;color:var(--red);transform:rotate(-2deg);display:inline-block;margin-top:8px}
+.chatmsg{font-family:var(--hand);font-size:24px;line-height:1.42;background:var(--yelsoft);border:1.5px solid #E8D48A;border-radius:5px;padding:16px 19px;transform:rotate(-.6deg);color:var(--ink)}
+.parsecap{margin-top:12px;font-size:13px;color:var(--mut);text-align:center}
+.file .runrow{margin-top:16px;text-align:center}
+
+/* ---------- run screen ---------- */
+#run .cols{flex:1;display:flex;min-height:0}
+.deskcol{flex:1.55;min-width:0;padding:18px 10px 14px 28px;display:flex;flex-direction:column}
+.desk{flex:1;overflow-y:auto;padding-right:18px}
+.desk::-webkit-scrollbar{width:9px}
+.desk::-webkit-scrollbar-thumb{background:var(--edge);border-radius:5px}
+.note-item{background:var(--card);border:1.5px solid var(--edge);border-radius:10px;box-shadow:var(--shadow);
+  padding:14px 20px;margin:0 auto 12px;max-width:850px;font-size:17px;line-height:1.6;
+  opacity:0;transform:translateY(10px) rotate(-.4deg);animation:noteIn .35s forwards}
+@keyframes noteIn{to{opacity:1;transform:translateY(0) rotate(0)}}
+.note-item .who{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:1.2px;margin-bottom:5px}
+.note-item.agent .who{color:var(--blue)} .note-item.tool .who{color:var(--ink)}
+.note-item.critic{border-left:5px solid var(--red)} .note-item.critic .who{color:var(--red)}
+.note-item.pass{border-left:5px solid var(--grn)} .note-item.pass .who{color:var(--grn)}
+.note-item.noa{background:var(--yelsoft);border-color:#E8D48A;transform:translateY(10px) rotate(.6deg)}
+.note-item.noa .who{color:#8A6D1A}
+.note-item.noa .msg{font-family:var(--hand);font-size:27px;line-height:1.35}
+.note-item .msg b{font-weight:600}
+.note-item .m{color:var(--mut)}
+.okchip{display:inline-block;font-family:var(--disp);font-size:12px;font-weight:700;color:var(--grn);
+  border:1.5px solid var(--grn);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.failchip{display:inline-block;font-family:var(--disp);font-size:12px;font-weight:700;color:var(--red);
+  border:1.5px solid var(--red);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:1px}
+
+/* plan board (cards) */
+.board{margin:6px auto 14px;max-width:850px;opacity:0;animation:noteIn .35s forwards}
+.artifact{margin:6px auto 14px;max-width:850px;background:var(--card);border:1.5px solid var(--edge);border-radius:10px;
+  box-shadow:var(--shadow);padding:16px 20px;opacity:0;animation:noteIn .4s forwards}
+.artifact .atitle{font-family:var(--disp);font-weight:700;font-size:14px;color:var(--ink);margin-bottom:2px}
+.artifact .asub{font-size:12px;color:var(--mut);margin-bottom:14px}
+.artifact .afoot{margin-top:12px;font-size:12.5px;color:var(--blue);font-weight:600}
+/* catalog rows */
+.creq{display:grid;grid-template-columns:150px 1fr 96px;gap:12px;align-items:center;margin-bottom:9px}
+.creq .cname{font-size:13.5px;font-weight:600}
+.creq .cbar{height:10px;background:#EDE6D6;border-radius:5px;overflow:hidden}
+.creq .cfill{display:block;height:100%;border-radius:5px}
+.creq .cfill.done{background:var(--grn)} .creq .cfill.warn{background:#E3A73B} .creq .cfill.todo{background:var(--blue)}
+.creq .cnote{font-size:11.5px;text-align:right;color:var(--mut)}
+.creq .cnote.done{color:var(--grn)} .creq .cnote.warn{color:#B07D18}
+/* prereq graph */
+.pg{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pg .pgcol{display:flex;flex-direction:column;gap:8px;flex:1;min-width:150px}
+.pg .pgarrow{color:var(--mut);font-size:20px;font-weight:700;flex:0 0 auto}
+.pgn{font-size:12.5px;font-weight:600;padding:8px 11px;border-radius:8px;border:1.5px solid var(--edge);background:var(--paper);position:relative}
+.pgn.done{border-color:var(--grn);color:var(--grn)}
+.pgn.gate{border-color:#E3A73B;color:#B07D18;box-shadow:0 0 0 2px rgba(227,167,59,.25)}
+.pgn.lock{border-color:var(--red);color:var(--red);opacity:.9}
+.pgn .gwt{display:block;font-size:10px;color:var(--mut);font-weight:500;margin-top:2px}
+/* cheesefork load meters */
+.cfrow{display:grid;grid-template-columns:230px 1fr 70px;gap:12px;align-items:center;margin-bottom:9px}
+.cfrow .cfn{font-size:13px;font-weight:600}
+.cfrow .cfbar{height:10px;background:#EDE6D6;border-radius:5px;overflow:hidden}
+.cfrow .cffill{display:block;height:100%;border-radius:5px}
+.cfrow .cffill.hv{background:var(--red)} .cfrow .cffill.md{background:#E3A73B}
+.cfrow .cflab{font-size:11.5px;text-align:right;font-weight:600}
+.cfrow .cflab.hv{color:var(--red)} .cfrow .cflab.md{color:#B07D18}
+/* exam calendar — true day grid, one square = one day */
+.calgrid{display:grid;grid-template-columns:repeat(23,1fr);gap:3px}
+.cday{border:1.5px solid var(--edge);border-radius:6px;padding:5px 2px 6px;text-align:center;background:var(--paper);
+  min-height:78px;display:flex;flex-direction:column;align-items:center;position:relative}
+.cday.wknd{background:#EFE7D6}
+.cday .cdow{font-size:9px;color:var(--mut);font-weight:600;letter-spacing:.3px}
+.cday .cnum{font-size:14px;font-weight:700;color:var(--ink);margin-top:1px}
+.cday .cmark{margin-top:auto;font-size:8.5px;font-weight:700;line-height:1.15;border-radius:4px;
+  padding:3px 1px;width:100%;word-break:break-word}
+.cmark.exam{background:var(--blue);color:#fff}
+.cmark.clash{background:var(--red);color:#fff}
+.cmark.wed{background:var(--yel);color:var(--ink)}
+.cmark.newx{background:var(--grn);color:#fff}
+.cday.clash{border-color:var(--red);box-shadow:0 0 0 2px rgba(214,69,69,.25)}
+.cday.wed{border-color:#E3A73B;box-shadow:0 0 0 2px rgba(227,167,59,.25)}
+.cday.newx{border-color:var(--grn)}
+.board .btitle{font-family:var(--disp);font-weight:700;font-size:13.5px;letter-spacing:1px;color:var(--mut);margin-bottom:10px}
+.cards{display:flex;flex-wrap:wrap;gap:10px;position:relative}
+.ccard{background:var(--card);border:1.5px solid var(--edge);border-radius:10px;box-shadow:var(--shadow);
+  padding:12px 15px;width:152px;opacity:0;transform:translateY(16px) rotate(2deg);animation:deal .4s forwards}
+.ccard:nth-child(2){animation-delay:.08s}.ccard:nth-child(3){animation-delay:.16s}
+.ccard:nth-child(4){animation-delay:.24s}.ccard:nth-child(5){animation-delay:.32s}.ccard:nth-child(6){animation-delay:.4s}
+@keyframes deal{to{opacity:1;transform:none}}
+.ccard .cn{font-family:var(--disp);font-weight:700;font-size:14.5px;color:var(--blue)}
+.ccard .nm{font-size:13.5px;line-height:1.35;margin:4px 0 7px;min-height:37px}
+.ccard .meta{font-size:12px;color:var(--mut)}
+.ccard.out{border-color:var(--red);position:relative}
+.ccard.out::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:44px;color:var(--red);background:rgba(255,255,255,.55);border-radius:9px;font-weight:700}
+.ccard.in{border-color:var(--grn);box-shadow:0 0 0 2px rgba(46,158,91,.25),var(--shadow)}
+.ccard.gate{border-color:var(--yel);box-shadow:0 0 0 2px rgba(255,216,77,.5),var(--shadow)}
+.boardstamp{position:absolute;right:8px;top:-6px;z-index:5;font-size:15px}
+
+/* sidebar */
+.sidebar{width:322px;flex-shrink:0;border-left:2px solid var(--ink);padding:20px 22px;overflow-y:auto;background:rgba(255,255,255,.45)}
+.sidebar h3{font-family:var(--disp);font-size:12.5px;font-weight:700;letter-spacing:1.5px;color:var(--mut);margin-bottom:12px}
+.phase{display:flex;gap:10px;align-items:center;padding:8px 11px;border-radius:8px;margin-bottom:5px;
+  font-size:15px;color:var(--mut);border:1.5px solid transparent;font-weight:500}
+.phase .box{width:15px;height:15px;border:2px solid var(--mut);border-radius:4px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--grn);font-weight:700}
+.phase.on{color:var(--ink);background:var(--card);border-color:var(--edge);box-shadow:var(--shadow)}
+.phase.on .box{border-color:var(--blue)}
+.phase.done{color:var(--ink)}
+.phase.done .box{border-color:var(--grn)}
+.phase.done .box::after{content:"✓"}
+.phase.loopmark{margin-top:2px;font-size:11.5px;color:var(--blue);border:none;background:none;box-shadow:none;padding:2px 11px}
+.divider{height:1.5px;background:var(--edge);margin:16px 0}
+.meter{margin-top:10px}
+.meter .lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:5px;font-weight:500}
+.meter .lbl b{color:var(--ink)}
+.meter .bar{height:8px;background:#EDE6D6;border-radius:4px;overflow:hidden}
+.meter .fill{height:100%;width:0;border-radius:4px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.footerbar{flex-shrink:0;border-top:2px solid var(--ink);padding:10px 28px;display:flex;align-items:center;gap:16px;background:rgba(255,255,255,.5)}
+.footerbar .st{font-size:15px;color:var(--mut)}
+.footerbar .st b{color:var(--ink);font-weight:600}
+.nextbtn{margin-left:auto;background:var(--card);border:1.5px solid var(--ink);color:var(--ink);
+  font-family:var(--disp);font-weight:600;font-size:12.5px;padding:8px 18px;border-radius:8px}
+.nextbtn:hover{background:var(--yel)}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;background:rgba(38,50,75,.45);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;z-index:50}
+.ov.show{display:flex}
+.dcard{width:min(780px,92vw);background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:34px 38px;
+  box-shadow:0 24px 60px rgba(38,50,75,.35);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.9) rotate(-1deg)}to{opacity:1;transform:none}}
+.dcard .tag2{font-family:var(--disp);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--red);margin-bottom:12px}
+.dcard h2{font-family:var(--disp);font-size:23px;font-weight:700;line-height:1.35;margin-bottom:8px}
+.dcard p.ctx{color:var(--mut);font-size:15.5px;margin-bottom:22px;line-height:1.6}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.choices.three{grid-template-columns:1fr 1fr 1fr}
+.choice{background:var(--paper);border:1.5px solid var(--edge);border-radius:11px;padding:16px 18px;text-align:left;transition:.15s}
+.choice:hover{border-color:var(--blue);transform:translateY(-3px);box-shadow:var(--shadow)}
+.choice .key{font-family:var(--disp);font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;letter-spacing:1px}
+.choice .t{font-size:16px;font-weight:600;margin-bottom:4px}
+.choice .d{font-size:14px;color:var(--mut);line-height:1.5}
+.reveal{display:none;margin-top:24px;border-top:1.5px dashed var(--edge);padding-top:20px}
+.reveal.show{display:block;animation:pop .3s}
+.reveal .who2{font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:2px;color:var(--grn);margin-bottom:8px}
+.reveal .what{font-family:var(--disp);font-size:17px;font-weight:700;margin-bottom:6px}
+.reveal .why{font-size:15px;color:var(--mut);line-height:1.7}
+.reveal .why b{color:var(--ink)}
+.contbtn{margin-top:20px;display:none}
+.contbtn.show{display:inline-block}
+
+/* noa sticky-note overlay */
+.sticky{width:min(520px,90vw);background:var(--yelsoft);border:1.5px solid #E4CF7B;border-radius:4px;
+  padding:34px 36px 28px;box-shadow:0 24px 50px rgba(38,50,75,.35);transform:rotate(-1.2deg);animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+.sticky .from{font-family:var(--disp);font-size:11px;font-weight:700;letter-spacing:2px;color:#8A6D1A;margin-bottom:12px}
+.sticky .msg2{font-family:var(--hand);font-size:30px;line-height:1.35;color:var(--ink)}
+.sticky .btnrow{margin-top:24px;text-align:right}
+
+/* ---------- final plan screen ---------- */
+#final .wrap{flex:1;overflow-y:auto;padding:30px 60px}
+.finalgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;max-width:1160px;margin:0 auto}
+.panel{background:var(--card);border:1.5px solid var(--edge);border-radius:14px;padding:24px 28px;box-shadow:var(--shadow);position:relative}
+.panel h2{font-family:var(--disp);font-size:13px;font-weight:700;letter-spacing:1.2px;margin-bottom:16px}
+.pcourse{display:grid;grid-template-columns:78px 1fr 52px 92px;gap:10px;padding:10px 4px;border-bottom:1px dashed var(--edge);
+  font-size:13.5px;align-items:baseline;opacity:0;animation:noteIn .35s forwards}
+.pcourse:nth-child(2){animation-delay:.06s}.pcourse:nth-child(3){animation-delay:.12s}
+.pcourse:nth-child(4){animation-delay:.18s}.pcourse:nth-child(5){animation-delay:.24s}.pcourse:nth-child(6){animation-delay:.3s}
+.pcourse:last-child{border-bottom:none}
+.pcourse .num{font-family:var(--disp);font-weight:700;font-size:12.5px;color:var(--blue)}
+.pcourse .pts,.pcourse .ex{font-size:11.5px;color:var(--mut);text-align:right}
+.pcourse .gatechip{font-family:var(--disp);font-size:10px;font-weight:700;color:#8A6D1A;background:var(--yel);border-radius:4px;padding:1px 6px;margin-left:6px}
+.pcourse .newchip{font-family:var(--disp);font-size:10px;font-weight:700;color:var(--card);background:var(--grn);border-radius:4px;padding:1px 6px;margin-left:6px}
+.scorewrap{margin-top:18px;display:flex;gap:26px;align-items:center}
+.scorebig{font-family:var(--disp);font-size:44px;font-weight:700;color:var(--grn)}
+.scorebig small{font-size:16px;color:var(--mut);font-weight:500}
+.passline{font-size:12.5px;color:var(--mut);line-height:1.7}
+.passline b{color:var(--grn)}
+.whylist{list-style:none}
+.whylist li{padding:8px 0 8px 24px;position:relative;font-size:13.5px;line-height:1.6}
+.whylist li::before{content:"→";position:absolute;left:0;color:var(--blue);font-weight:700}
+.whylist li .m{color:var(--mut)}
+.finalfoot{max-width:1160px;margin:24px auto 0;display:flex;align-items:center;justify-content:center;gap:18px}
+.finalfoot .handnote{font-family:var(--hand);font-size:22px;color:var(--mut);transform:rotate(-1deg)}
+
+/* ---------- accepted ---------- */
+#accepted .wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;position:relative;overflow:hidden}
+#accepted .stamp{font-size:34px;padding:14px 34px;color:var(--grn)}
+#accepted h1{font-family:var(--disp);font-size:clamp(26px,3.4vw,40px);font-weight:700;text-align:center}
+#accepted p{color:var(--mut);font-size:15px;max-width:60ch;text-align:center;line-height:1.7}
+#accepted p b{color:var(--ink)}
+.confetti{position:absolute;top:-14px;width:9px;height:15px;opacity:.9;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+
+/* ---------- accepted recap ---------- */
+.recap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:640px;margin:6px 0 4px}
+.rchip{background:var(--card);border:1.5px solid var(--edge);border-radius:20px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--ink);box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
+.rchip .ri{font-size:15px}
+/* ---------- (removed) debrief ---------- */
+#arch .wrap{flex:1;overflow-y:auto;padding:32px 60px}
+#arch h1{font-family:var(--disp);font-size:clamp(22px,2.8vw,32px);font-weight:700;text-align:center;margin-bottom:6px}
+#arch p.sub{text-align:center;color:var(--mut);font-size:14px;margin-bottom:28px}
+.archgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1100px;margin:0 auto}
+.abox{background:var(--card);border:1.5px solid var(--edge);border-radius:12px;padding:18px 18px;box-shadow:var(--shadow);
+  opacity:0;animation:noteIn .4s forwards}
+.abox:nth-child(2){animation-delay:.08s}.abox:nth-child(3){animation-delay:.16s}
+.abox:nth-child(4){animation-delay:.24s}.abox:nth-child(5){animation-delay:.32s}.abox:nth-child(6){animation-delay:.4s}
+.abox .ph{font-family:var(--disp);font-size:13px;font-weight:700;margin-bottom:8px}
+.abox .moment{font-size:12.5px;color:var(--mut);line-height:1.6}
+.abox .moment b{color:var(--ink)}
+.punch{max-width:1100px;margin:26px auto 0;text-align:center;font-family:var(--disp);font-size:17px;font-weight:600;line-height:1.7}
+.punch .hl{padding:0 4px}
+
+/* ---------- debrief diagram ---------- */
+.flow{position:relative;max-width:1120px;margin:0 auto;padding-bottom:104px}
+.frow2{display:flex;gap:8px;align-items:stretch}
+.fbox{flex:1;background:var(--card);border:1.5px solid var(--edge);border-radius:11px;padding:13px 12px;box-shadow:var(--shadow);opacity:0;animation:noteIn .4s forwards}
+.fbox:nth-child(3){animation-delay:.07s}.fbox:nth-child(5){animation-delay:.14s}.fbox:nth-child(7){animation-delay:.21s}
+.fbox:nth-child(9){animation-delay:.28s}.fbox:nth-child(11){animation-delay:.35s}
+.fbox .fn{font-family:var(--disp);font-weight:700;font-size:13.5px;margin-bottom:6px}
+.fbox .fd{font-size:11.5px;color:var(--mut);line-height:1.5}
+.farr{align-self:center;color:var(--blue);font-weight:700;font-size:17px;flex:0 0 auto}
+.ret{position:absolute;border:2px dashed;border-top:none;border-radius:0 0 18px 18px;pointer-events:none}
+.ret::before{content:"▲";position:absolute;left:-6px;top:-10px;font-size:11px;color:inherit}
+.ret.amber{border-color:#C98A1B;color:#C98A1B;left:24%;width:34%;bottom:58px;height:26px}
+.ret.blue2{border-color:var(--blue);color:var(--blue);left:7%;width:86%;bottom:16px;height:30px}
+.rlab{position:absolute;font-family:var(--disp);font-weight:600;font-size:12.5px;white-space:nowrap}
+.rlab.amber{color:#C98A1B;left:30%;bottom:34px}
+.rlab.blue2{color:var(--blue);left:34%;bottom:-8px}
+.solvetitle{font-family:var(--disp);font-size:19px;font-weight:700;text-align:center;margin:8px 0 18px}
+.srow{display:grid;grid-template-columns:0.85fr 36px 1.55fr;gap:12px;align-items:center;max-width:1020px;margin:0 auto 10px;opacity:0;animation:noteIn .4s forwards}
+.srow:nth-child(2){animation-delay:.08s}.srow:nth-child(3){animation-delay:.16s}.srow:nth-child(4){animation-delay:.24s}
+.sprob{background:var(--card);border:1.5px solid var(--edge);border-radius:10px;padding:11px 15px;font-size:13.5px;font-weight:600;box-shadow:var(--shadow)}
+.sarr{text-align:center;color:var(--grn);font-weight:700;font-size:17px}
+.ssol{font-size:13px;color:var(--ink);line-height:1.55}
+.ssol b{color:var(--blue)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0ms!important;transition:none!important}
+  #ambient{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ambient desk life -->
+<div id="ambient">
+  <div class="scloud" style="top:8vh;animation-duration:160s;animation-delay:-50s"></div>
+  <div class="scloud" style="top:19vh;width:70px;height:20px;animation-duration:220s;animation-delay:-130s;opacity:.75"></div>
+  <div class="plane"><div class="planein"><div class="pbody"></div></div></div>
+  <div class="dsun"><div class="rays">
+    <span></span><span style="transform:rotate(45deg)"></span><span style="transform:rotate(90deg)"></span><span style="transform:rotate(135deg)"></span>
+    <span style="transform:rotate(180deg)"></span><span style="transform:rotate(225deg)"></span><span style="transform:rotate(270deg)"></span><span style="transform:rotate(315deg)"></span>
+  </div></div>
+  <div class="coffee"></div>
+  <div class="steam s1"></div><div class="steam s2"></div><div class="steam s3"></div>
+  <div class="dwalk"><div class="doodle">
+    <div class="wq" id="walkq">?</div>
+    <div class="dpack"></div><div class="dhead"></div><div class="dbody"></div>
+    <div class="darm"></div><div class="darm b"></div>
+    <div class="dleg"></div><div class="dleg b"></div>
+  </div></div>
+</div>
+
+<!-- decision overlay -->
+<div class="ov" id="overlay">
+  <div class="dcard">
+    <div class="tag2">✋ AGENT PAUSED — DECISION POINT <span id="dnum"></span> · YOU DECIDE FIRST</div>
+    <h2 id="dq"></h2>
+    <p class="ctx" id="dctx"></p>
+    <div class="choices" id="dchoices"></div>
+    <div class="reveal" id="dreveal">
+      <div class="who2">THE AGENT'S CHOICE</div>
+      <div class="what" id="dwhat"></div>
+      <div class="why" id="dwhy"></div>
+      <button class="bigbtn blue contbtn" id="dcont">Resume the run ↵</button>
+    </div>
+  </div>
+</div>
+
+<!-- noa sticky-note overlay -->
+<div class="ov" id="noteov">
+  <div class="sticky">
+    <div class="from">📌 NOTE FROM MANHAL</div>
+    <div class="msg2" id="noamsg"></div>
+    <div class="btnrow"><button class="bigbtn" id="noabtn"></button></div>
+  </div>
+</div>
+
+<!-- SCREEN: landing -->
+<div class="screen active" id="landing">
+  <div class="topbar">
+    <div class="logo">The Semester Planning Agent<span class="dot">.</span></div>
+    <div class="badge">CONCEPT DEMO</div>
+    <div class="spacer"></div>
+    <div class="hint"><kbd>Space</kbd> advance · <kbd>R</kbd> restart</div>
+  </div>
+  <div class="wrap">
+    <div class="hero">
+      <span class="eyebrow">what if planning next semester felt like this?</span>
+      <h1>An agent that plans<br>the semester <span class="sweep">with you.</span></h1>
+      <p class="tag">It reads the student's real situation, calls the Technion data sources it needs, drafts plans, rejects its own bad ones — and keeps iterating until the student says yes.</p>
+      <p class="def"><b>agent, n.</b> — observes its environment, makes decisions, takes independent actions to achieve a goal. In the next four minutes you'll watch all of it happen — and at the key moments, <b>you'll make the call before the agent reveals its own.</b></p>
+      <div class="loopline">
+        <span>observe</span><span>decide</span><span>act</span><span>reflect</span><span class="it">iterate ↺</span>
+      </div>
+    </div>
+    <div class="file">
+      <div class="tab">INCOMING MESSAGE · MANHAL</div>
+      <div class="chatmsg">“Hey! I’m Manhal, I study Data &amp; Information Engineering and I’m starting semester 4 soon. I work on Tuesdays, and honestly — I’d prefer a lighter semester this time. Can you help me plan it? One thing though: I’d rather not share my grade sheet 🙏”</div>
+      <div class="parsecap">natural language in → the agent builds the student model from this</div>
+      <span class="note">← no grades shared. can the agent still plan?</span>
+      <div class="runrow"><button class="bigbtn blue" onclick="startRun()">▶ &nbsp;Run the agent</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: run -->
+<div class="screen" id="run">
+  <div class="topbar">
+    <div class="logo">Session #001 · student: Manhal</div>
+    <div class="badge">CONCEPT DEMO</div>
+    <div class="spacer"></div>
+    <div class="hint"><kbd>Space</kbd> next step</div>
+  </div>
+  <div class="cols">
+    <div class="deskcol"><div class="desk" id="desk"></div></div>
+    <div class="sidebar">
+      <h3>THE AGENT LOOP</h3>
+      <div class="phase" id="ph0"><span class="box"></span> understand</div>
+      <div class="phase" id="ph1"><span class="box"></span> plan tasks</div>
+      <div class="phase" id="ph2"><span class="box"></span> execute tools</div>
+      <div class="phase" id="ph3"><span class="box"></span> critique &amp; replan</div>
+      <div class="phase" id="ph4"><span class="box"></span> confirm with student</div>
+      <div class="phase" id="ph5"><span class="box"></span> iterate or finish</div>
+      <div class="phase loopmark">↺ notes from the student restart the loop</div>
+      <div class="divider"></div>
+      <h3>PLAN STATUS</h3>
+      <div class="meter"><div class="lbl"><span>feasibility</span><b id="feasT">—</b></div>
+        <div class="bar"><div class="fill" id="feasB" style="background:var(--red)"></div></div></div>
+      <div class="meter"><div class="lbl"><span>workload</span><b id="loadT">—</b></div>
+        <div class="bar"><div class="fill" id="loadB" style="background:#E3A73B"></div></div></div>
+      <div class="meter"><div class="lbl"><span>fit to Manhal's priorities</span><b id="fitT">—</b></div>
+        <div class="bar"><div class="fill" id="fitB" style="background:var(--blue)"></div></div></div>
+    </div>
+  </div>
+  <div class="footerbar">
+    <div class="st">status: <b id="statusline">agent running…</b></div>
+    <button class="nextbtn" onclick="step()">Next step ␣</button>
+  </div>
+</div>
+
+<!-- SCREEN: final plan -->
+<div class="screen" id="final">
+  <div class="topbar">
+    <div class="logo">Plan ready · waiting on Manhal</div>
+    <div class="badge">CONCEPT DEMO</div>
+    <div class="spacer"></div>
+    <div class="hint"><kbd>Space</kbd> ask Manhal</div>
+  </div>
+  <div class="wrap">
+    <div class="finalgrid">
+      <div class="panel">
+        <h2 id="plantitle"></h2>
+        <div id="planrows"></div>
+        <div class="scorewrap">
+          <div><div class="scorebig" id="planscore"></div><div style="font-size:11px;color:var(--mut)">critic score</div></div>
+          <div class="passline" id="planpass"></div>
+        </div>
+        <div class="boardstamp" style="position:absolute;top:14px;right:18px"><span class="stamp slam" style="color:var(--grn);font-size:13px">verified</span></div>
+      </div>
+      <div class="panel">
+        <h2 style="color:var(--blue)">WHY THIS PLAN — THE AGENT'S REASONING</h2>
+        <ul class="whylist" id="whylist"></ul>
+      </div>
+    </div>
+    <div class="finalfoot">
+      <span class="handnote" id="finalnote"></span>
+      <button class="bigbtn" id="askbtn" onclick="askManhal()"></button>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN: accepted -->
+<div class="screen" id="accepted">
+  <div class="topbar">
+    <div class="logo">Session #001 · complete</div>
+    <div class="badge">CONCEPT DEMO</div>
+    <div class="spacer"></div>
+    <div class="hint"><kbd>Space</kbd> debrief</div>
+  </div>
+  <div class="wrap" id="confettibox">
+    <span class="stamp slam" style="color:var(--grn)">plan accepted</span>
+    <h1>Manhal said yes.</h1>
+    <div class="recap">
+      <div class="rchip"><span class="ri">🔒</span> planned without a transcript</div>
+      <div class="rchip"><span class="ri">🔗</span> caught the 094224 gateway</div>
+      <div class="rchip"><span class="ri">✗→✓</span> rejected &amp; repaired plan v1</div>
+      <div class="rchip"><span class="ri">↺</span> looped on Manhal's note</div>
+    </div>
+    <button class="bigbtn blue" onclick="location.reload()">↺ Run it again</button>
+  </div>
+</div>
+
+<script>
+/* ---------------- helpers ---------------- */
+function $(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+const desk=()=>$('desk');
+function note(who,cls,html){
+  const d=document.createElement('div');d.className='note-item '+cls;
+  d.innerHTML=(who?`<div class="who">${who}</div>`:'')+`<div class="msg">${html}</div>`;
+  desk().appendChild(d);desk().scrollTop=desk().scrollHeight;
+}
+function board(title,cards,stampHTML){
+  const b=document.createElement('div');b.className='board';
+  b.innerHTML=`<div class="btitle">${title}</div><div class="cards">${
+    cards.map(c=>`<div class="ccard ${c[4]||''}"><div class="cn">${c[0]}</div><div class="nm">${c[1]}</div><div class="meta">${c[2]}<br>${c[3]}</div></div>`).join('')
+  }${stampHTML||''}</div>`;
+  desk().appendChild(b);desk().scrollTop=desk().scrollHeight;
+  return b;
+}
+// catalog artifact — DDS degree requirements, from the faculty catalog
+function catalogView(){
+  const rows=[
+    ['Mathematics','done',100,'complete'],
+    ['Core CS &amp; Data','warn',70,'094224 missing'],
+    ['Statistics &amp; ML','todo',30,'in progress'],
+    ['Data Engineering','todo',15,'ahead'],
+    ['Electives + General','todo',40,'ongoing'],
+  ];
+  const el=document.createElement('div');el.className='artifact';
+  el.innerHTML=`<div class="atitle">📖 CATALOG · Data &amp; Information Engineering</div>
+    <div class="asub">degree requirements → what's left</div>
+    ${rows.map(r=>`<div class="creq"><span class="cname">${r[0]}</span>
+      <span class="cbar"><span class="cfill ${r[1]}" style="width:${r[2]}%"></span></span>
+      <span class="cnote ${r[1]}">${r[3]}</span></div>`).join('')}
+    <div class="afoot">15 requirements remaining · ≈99 points to graduation</div>`;
+  desk().appendChild(el);desk().scrollTop=desk().scrollHeight;return el;
+}
+// prerequisite graph artifact — the dependency structure the agent queries
+function prereqView(){
+  const el=document.createElement('div');el.className='artifact';
+  el.innerHTML=`<div class="atitle">🔗 PREREQUISITE GRAPH · query result</div>
+    <div class="asub">computing unlocked courses &amp; gateway scores</div>
+    <div class="pg">
+      <div class="pgcol">
+        <div class="pgn done">234117 Intro to CS ✓</div>
+        <div class="pgn done">094412 Probability ✓</div>
+      </div>
+      <div class="pgarrow">→</div>
+      <div class="pgcol">
+        <div class="pgn gate">094224 Data Structures ✗<span class="gwt">gateway ×3</span></div>
+      </div>
+      <div class="pgarrow">→</div>
+      <div class="pgcol">
+        <div class="pgn lock">096224 Distributed Info 🔒</div>
+        <div class="pgn lock">096210 Foundations of AI 🔒</div>
+        <div class="pgn lock">097447 Computability 🔒</div>
+      </div>
+    </div>
+    <div class="afoot">failing 094224 locks the entire AI track — highest gateway score in the graph</div>`;
+  desk().appendChild(el);desk().scrollTop=desk().scrollHeight;return el;
+}
+// CheeseFork artifact — crowd difficulty/load summarized into scores
+function cheeseforkView(){
+  const rows=[
+    ['096411','Computational Learning 1',84,'heavy'],
+    ['097414','Statistics 2',60,'medium'],
+    ['094314','Stochastic Models',58,'medium'],
+    ['096327','Nonlinear Models',80,'heavy'],
+  ];
+  const el=document.createElement('div');el.className='artifact';
+  el.innerHTML=`<div class="atitle">💬 CHEESEFORK · load summarized</div>
+    <div class="asub">2,140 student reviews → a difficulty score per course</div>
+    ${rows.map(r=>`<div class="cfrow"><span class="cfn">${r[0]} ${r[1]}</span>
+      <span class="cfbar"><span class="cffill ${r[3]==='heavy'?'hv':'md'}" style="width:${r[2]}%"></span></span>
+      <span class="cflab ${r[3]==='heavy'?'hv':'md'}">${r[3]}</span></div>`).join('')}
+    <div class="afoot">two "heavy" courses can't share a semester within Manhal's limit</div>`;
+  desk().appendChild(el);desk().scrollTop=desk().scrollHeight;return el;
+}
+// exam calendar strip — shows the collision the critic will catch
+function examStrip(title,marks,foot){
+  // true calendar: continuous days, each square = exactly one day. Feb 2026: 01 = Sunday.
+  const START=2, END=24;               // show Feb 02–24 (the exam window)
+  const dow=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const el=document.createElement('div');el.className='artifact';
+  let cells='';
+  for(let d=START; d<=END; d++){
+    const dd=String(d).padStart(2,'0');
+    const wd=(d-1)%7;                    // Feb 01 2026 = Sunday (index 0)
+    const weekend=(wd===5||wd===6);      // Fri/Sat = Israeli weekend
+    const m=marks[dd];
+    cells+=`<div class="cday ${m?m.cls:''} ${weekend?'wknd':''}">
+      <div class="cdow">${dow[wd]}</div>
+      <div class="cnum">${dd}</div>
+      ${m?`<div class="cmark ${m.cls}">${m.txt}</div>`:''}
+    </div>`;
+  }
+  el.innerHTML=`<div class="atitle">📅 ${title}</div>
+    <div class="asub">February 2026 · exam period — one square = one day</div>
+    <div class="calgrid">${cells}</div>
+    <div class="afoot">${foot}</div>`;
+  desk().appendChild(el);desk().scrollTop=desk().scrollHeight;return el;
+}
+function phase(i){for(let k=0;k<6;k++){const el=$('ph'+k);el.classList.remove('on');if(k<i)el.classList.add('done');}if(i<6)$('ph'+i).classList.add('on');}
+function meters(f,l,fit){
+  const set=(b,t,v,txt)=>{$(b).style.width=v+'%';$(t).textContent=txt;};
+  if(f)set('feasB','feasT',f[0],f[1]); if(l)set('loadB','loadT',l[0],l[1]); if(fit)set('fitB','fitT',fit[0],fit[1]);
+}
+function status(s){$('statusline').textContent=s;}
+
+/* ---------------- decision overlay ---------------- */
+let pendingResume=null;
+function decision(num,q,ctx,choices,agentPick,why){
+  $('dnum').textContent='#'+num;$('dq').textContent=q;$('dctx').textContent=ctx;
+  const box=$('dchoices');box.innerHTML='';box.className='choices'+(choices.length===3?' three':'');
+  $('dreveal').classList.remove('show');$('dcont').classList.remove('show');
+  choices.forEach((c,i)=>{
+    const b=document.createElement('button');b.className='choice';
+    b.innerHTML=`<div class="key">OPTION ${String.fromCharCode(65+i)}</div><div class="t">${c[0]}</div><div class="d">${c[1]}</div>`;
+    b.onclick=()=>{
+      $('dwhat').textContent='Option '+String.fromCharCode(65+agentPick)+' — '+choices[agentPick][0];
+      $('dwhy').innerHTML=why;
+      $('dreveal').classList.add('show');$('dcont').classList.add('show');
+    };
+    box.appendChild(b);
+  });
+  $('overlay').classList.add('show');
+  $('dcont').onclick=()=>{$('overlay').classList.remove('show');if(pendingResume){const f=pendingResume;pendingResume=null;f();}};
+}
+
+/* ---------------- plan data ---------------- */
+const planV2={
+  title:'RECOMMENDED — PLAN B · BALANCED · 15.0 PTS',
+  rows:[
+    ['094224','Data Structures &amp; Algorithms <span class="gatechip">GATEWAY RETAKE</span>','4.0','exam 02.02'],
+    ['096411','Computational Learning 1','3.5','exam 09.02'],
+    ['094314','Stochastic Models in OR','3.5','exam 16.02'],
+    ['SCI','Science elective','3.0','exam 23.02'],
+    ['PE','Physical Education','1.0','—'],
+  ],
+  score:'91',
+  pass:'<b>Verified:</b> all prerequisites · all offered this semester · credits in range · minimum exam gap 7 days · no Tuesday lectures',
+  why:[
+    ['Retaking Data Structures &amp; Algorithms now','it locks the AI track; waiting costs up to a year.'],
+    ['Statistics 2 and Nonlinear Models deferred','one sat inside a 3-day exam gap, the other pushed the workload past Manhal\'s limits.'],
+    ['Exams spaced 7 days apart','v1 had only a 3-day gap.'],
+    ['Plan A (fast, 17.5 pts, score 84) is one click away','ranked second by Manhal\'s stated priority — stated openly: the balanced pace may add a semester.'],
+  ],
+  handnote:'looks good… but let\'s ask Manhal.',
+  askLabel:'Ask Manhal: any changes or notes? ␣'
+};
+const planV21={
+  title:'UPDATED — PLAN B · ITERATION 2 · 15.0 PTS',
+  rows:[
+    ['094224','Data Structures &amp; Algorithms <span class="gatechip">GATEWAY RETAKE</span>','4.0','exam 02.02'],
+    ['096411','Computational Learning 1','3.5','exam 09.02'],
+    ['096211','Models for E-Commerce <span class="newchip">NEW</span>','3.5','exam 03.03'],
+    ['SCI','Science elective','3.0','exam 23.02'],
+    ['PE','Physical Education','1.0','—'],
+  ],
+  score:'89',
+  pass:'<b>Re-verified:</b> all prerequisites · no exam on 16.02 · minimum exam gap 7 days · credits in range',
+  why:[
+    ['Stochastic Models moved to spring','its exam sat exactly on 16.02 — Manhal\'s new constraint.'],
+    ['Models for E-Commerce in','prereq met ✓, lighter, exam 03.03.'],
+    ['Everything else untouched','the gateway retake and exam spacing survive the change.'],
+  ],
+  handnote:'iteration 2. back to Manhal —',
+  askLabel:'Ask Manhal again ␣'
+};
+let currentPlan=null, iteration=1;
+
+function renderFinal(p){
+  currentPlan=p;
+  $('plantitle').textContent=p.title.replace(/&amp;/g,'&');
+  $('planrows').innerHTML=p.rows.map(r=>`<div class="pcourse"><span class="num">${r[0]}</span><span>${r[1]}</span><span class="pts">${r[2]}</span><span class="ex">${r[3]}</span></div>`).join('');
+  $('planscore').innerHTML=p.score+'<small>/100</small>';
+  $('planpass').innerHTML=p.pass;
+  $('whylist').innerHTML=p.why.map(w=>`<li><b>${w[0]}</b> <span class="m">— ${w[1]}</span></li>`).join('');
+  $('finalnote').textContent=p.handnote;
+  $('askbtn').textContent=p.askLabel;
+  show('final');
+}
+
+/* ---------------- noa overlay ---------------- */
+function askManhal(){
+  if(iteration===1){
+    $('noamsg').innerHTML='It\'s really good!! one thing though — my sister\'s wedding is on <b>16.02</b> 💍 can we avoid an exam that day?';
+    $('noabtn').textContent='↺ Return to the loop';
+    $('noabtn').onclick=()=>{$('noteov').classList.remove('show');startLoop2();};
+  } else {
+    $('noamsg').innerHTML='Perfect. No more notes — let\'s lock it in 🙌';
+    $('noabtn').textContent='✓ Finish the run';
+    $('noabtn').onclick=()=>{$('noteov').classList.remove('show');accept();};
+  }
+  $('noteov').classList.add('show');
+}
+
+/* ---------------- run 1 beats ---------------- */
+let idx=0, activeBeats=null;
+
+const beats1=[
+()=>{phase(0);status('phase 1 · understand');
+  note('MANHAL','noa','Hi! I’m Manhal — Data &amp; Information Engineering, starting semester 4. I work Tuesdays and I’d like a lighter semester. Can you plan it? I’d rather not share my grades though 🙏');
+  note('AGENT','agent','Understanding → <b>track</b>, <b>semester 4</b>, <b>no Tuesdays</b>, <b>lighter load</b>, <b>grades private</b> <span class="okchip">OK</span>');
+  note('AGENT','agent','Got his goals — but <b>no academic record.</b> How do I plan without it?');},
+
+()=>{pendingResume=()=>{
+    note('AGENT','agent','Grades aren’t needed — prerequisites are <b>pass/fail</b>. Asking only: <b>“Which did you pass?”</b>');
+    note('MANHAL','noa','passed everything… except Data Structures &amp; Algorithms 😅');
+    note('AGENT','agent','Updated <span class="okchip">OK</span> — enough to plan. Trade-off, stated: <b>can’t spot grade-improvement retakes</b> — only required ones.');
+  };
+  decision(1,'Manhal won\'t share his transcript. What should the agent do?',
+    'No grade sheet. Push for data, or find another way?',
+    [['Explain and insist','Ask again — better data, better plan.'],
+     ['Ask only pass / fail','Request only what planning needs.'],
+     ['Infer from the diagram','Assume the default path. Zero friction.']],
+    1,
+    'Pushing costs trust; guessing risks every check. Feasibility only needs <b>pass/fail</b> — so it asks just that, and declares what it gives up. <b>Reduced data, reduced scope — openly.</b>');},
+
+()=>{phase(1);status('phase 2 · plan tasks');
+  note('AGENT','agent','Building my own task list: <b>catalog → prereq graph → exams → CheeseFork → plan → verify.</b>');},
+
+()=>{phase(2);status('phase 3 · execute — reading the catalog');
+  note('TOOL','tool','fetch_catalog(data_info_eng) <span class="okchip">OK</span>');
+  catalogView();
+  note('AGENT','agent','Requirements mapped — Core CS &amp; Data is the gap. <b>15 requirements, ≈99 points left.</b>');},
+
+()=>{status('phase 3 · execute — querying the prerequisite graph');
+  note('TOOL','tool','query_prereq_graph(manhal) <span class="okchip">OK</span>');
+  prereqView();
+  note('AGENT','agent','⚠ <b>094224 failed → 3 courses locked.</b> The AI track is blocked. Highest gateway score in the graph.');
+  board('THE BLOCKAGE — what the graph sees',[
+    ['094224','Data Structures &amp; Algorithms','FAILED ✗','gateway ×3','gate'],
+    ['096224','Distributed Info Mgmt','blocked','needs 094224',''],
+    ['096210','Foundations of AI','blocked','needs 094224',''],
+    ['097447','Computability &amp; Complexity','blocked','needs 094224',''],
+  ]);},
+
+()=>{pendingResume=()=>{
+    note('AGENT','agent','<b>Retake now — and protect it</b> with a lighter semester around it.');
+  };
+  decision(2,'When should Manhal retake Data Structures?',
+    'Retaking now unblocks the AI chain — but he failed it once. Failing again is worse than waiting.',
+    [['Follow the diagram','Official path; retake later.'],
+     ['Retake now','Unblock the AI chain fast.'],
+     ['Retake in spring','Light semester first, better odds.']],
+    1,
+    'Waiting slips the AI chain <b>a full year</b> — so: retake now. But it takes option C’s insight too: build the semester <b>light, to protect the retake</b>. It didn’t pick from the menu — it <b>made a better option</b>.');},
+
+()=>{note('TOOL','tool','fetch_exam_dates() <span class="okchip">OK</span>');
+  examStrip('EXAM DATES · candidate courses',{
+    '02':{cls:'exam',txt:'224'},'09':{cls:'exam',txt:'411'},
+    '12':{cls:'exam',txt:'414'},'16':{cls:'exam',txt:'314'},'19':{cls:'exam',txt:'327'}
+  },'five candidate exams — count the days between any two');
+  note('TOOL','tool','summarize_cheesefork() <span class="okchip">OK</span> <span class="m">— difficulty + load scores</span>');
+  cheeseforkView();},
+
+()=>{phase(3);status('phase 4 · critique & replan');
+  note('AGENT','agent','Drafting <b>plan v1 — fast track, 17.5 points:</b>');
+  board('PLAN V1 · FAST',[
+    ['094224','Data Structures &amp; Algorithms','retake · 4.0','exam 02.02','gate'],
+    ['096411','Computational Learning 1','3.5 pts · load 4.2/5','exam 09.02',''],
+    ['097414','Statistics 2','3.0 pts','exam 12.02',''],
+    ['094314','Stochastic Models in OR','3.5 pts','exam 16.02',''],
+    ['096327','Nonlinear Models in OR','3.5 pts · load 4.0/5','exam 19.02',''],
+  ]);
+  meters([100,'checking…'],[87,'87 ⚠'],[40,'low']);},
+
+()=>{note('CRITIC','critic','verify_plan(v1) <span class="failchip">REJECTED</span><br>✗ exams <b>3 days apart</b><br>✗ workload <b>87</b> — too heavy');
+  examStrip('CRITIC FOUND A COLLISION',{
+    '02':{cls:'exam',txt:'224'},'09':{cls:'clash',txt:'411'},
+    '12':{cls:'clash',txt:'414'},'16':{cls:'exam',txt:'314'},'19':{cls:'exam',txt:'327'}
+  },'09 → 12 = just 3 days apart (minimum 6) — you can count the squares');
+  const b=board('PLAN V1 — REJECTED BY THE CRITIC',[
+    ['097414','Statistics 2','breaks the exam gap','→ spring','out'],
+    ['096327','Nonlinear Models in OR','breaks the workload cap','→ spring','out'],
+  ],'<div class="boardstamp"><span class="stamp" style="color:var(--red)">rejected</span></div>');
+  setTimeout(()=>{b.querySelector('.stamp').classList.add('slam')},350);
+  meters([0,'FAIL'],null,null);
+  note('AGENT','agent','Replanning → <b>Statistics 2</b> and <b>Nonlinear Models</b> to spring. Retake stays protected.');},
+
+()=>{note('AGENT','agent','<b>Plan v2 — balanced, 15.0 pts.</b>');
+  const b=board('PLAN V2 · BALANCED',[
+    ['094224','Data Structures &amp; Algorithms','retake · 4.0','exam 02.02','gate'],
+    ['096411','Computational Learning 1','3.5 pts','exam 09.02',''],
+    ['094314','Stochastic Models in OR','3.5 pts','exam 16.02',''],
+    ['SCI','Science elective','3.0 pts · load 2.0/5','exam 23.02','in'],
+    ['PE','Physical Education','1.0 pt','no exam','in'],
+  ],'<div class="boardstamp"><span class="stamp" style="color:var(--grn)">verified</span></div>');
+  setTimeout(()=>{b.querySelector('.stamp').classList.add('slam')},500);
+  note('CRITIC','pass','verify_plan(v2) <span class="okchip">PASS 91</span> &nbsp;|&nbsp; v3 fast <span class="okchip">PASS 84</span>');
+  meters([100,'PASS'],[62,'62 ✓'],[90,'high']);},
+
+()=>{phase(4);status('phase 5 · confirm with student');
+  pendingResume=()=>{
+    note('AGENT','agent','Showing <b>plan B first</b> — trade-off out loud. <span class="m">Space to view →</span>');
+  };
+  decision(3,'Two valid plans. How to present them?',
+    'Plan B (91) is lighter but may add a semester. Plan A (84) is faster but harder. A life trade-off, not scheduling.',
+    [['Give what he asked','Show only the lighter plan.'],
+     ['Push the fast plan','Override — he’s behind.'],
+     ['Rank + show the cost','Lighter first, cost stated, fast one click away.']],
+    2,
+    'The first two <b>decide his life for him</b> — by obedience or by override. The agent ranks by his values, states the cost, and <b>leaves the choice to him</b>.');},
+
+()=>{status('waiting on Manhal');renderFinal(planV2);}
+];
+
+/* ---------------- run 2 (the feedback loop) beats ---------------- */
+const beats2=[
+()=>{phase(5);status('phase 6 · iterate — note received, loop restarted');
+  note('MANHAL','noa','one thing — my sister\'s wedding is on <b>16.02</b> 💍 no exam that day please!');
+  note('AGENT','agent','↺ <b>Loop restarted</b> — new rule: <b>no exam on 16.02</b> <span class="okchip">OK</span>');},
+
+()=>{note('AGENT','agent','Conflict: <b>Stochastic Models exam = 16.02.</b> Finding a replacement…');
+  examStrip('THE WEDDING CONFLICT',{
+    '02':{cls:'exam',txt:'224'},'09':{cls:'exam',txt:'411'},
+    '16':{cls:'clash',txt:'💍314'}
+  },'16.02 — the wedding — lands on the Stochastic Models exam');
+  note('TOOL','tool','found <b>096211 Models for E-Commerce</b> — unlocked ✓, lighter load <span class="okchip">OK</span>');},
+
+()=>{note('AGENT','agent','<b>Plan v2.1:</b> swap in Models for E-Commerce (exam 03.03).');
+  const b=board('PLAN V2.1 · ITERATION 2',[
+    ['094314','Stochastic Models in OR','moved to spring','exam was 16.02','out'],
+    ['096211','Models for E-Commerce','3.5 pts · load 3.2/5','exam 03.03','in'],
+  ],'<div class="boardstamp"><span class="stamp" style="color:var(--grn)">re-verified</span></div>');
+  setTimeout(()=>{b.querySelector('.stamp').classList.add('slam')},450);
+  examStrip('16.02 IS NOW CLEAR',{
+    '02':{cls:'exam',txt:'224'},'09':{cls:'exam',txt:'411'},
+    '16':{cls:'wed',txt:'💍 free'},'23':{cls:'exam',txt:'324'}
+  },'the 16.02 exam moved out — the wedding day is protected ✓');
+  note('CRITIC','pass','verify_plan(v2.1) <span class="okchip">PASS 89</span> — no exam on 16.02 ✓');
+  meters([100,'PASS'],[58,'58 ✓'],[95,'very high']);},
+
+()=>{status('waiting on Manhal · iteration 2');iteration=2;renderFinal(planV21);}
+];
+
+/* ---------------- flow control ---------------- */
+function startRun(){show('run');activeBeats=beats1;idx=0;step();}
+function startLoop2(){show('run');activeBeats=beats2;idx=0;step();}
+function accept(){
+  show('accepted');
+  document.getElementById('walkq').textContent='!';
+  const box=$('confettibox');
+  const colors=['#3563E9','#2E9E5B','#FFD84D','#D64545','#26324B'];
+  for(let i=0;i<46;i++){
+    const c=document.createElement('div');c.className='confetti';
+    c.style.left=(Math.random()*100)+'%';
+    c.style.background=colors[i%colors.length];
+    c.style.animationDuration=(2.4+Math.random()*2.2)+'s';
+    c.style.animationDelay=(Math.random()*0.9)+'s';
+    c.style.transform='rotate('+(Math.random()*360)+'deg)';
+    box.appendChild(c);
+  }
+}
+function step(){
+  if($('overlay').classList.contains('show')||$('noteov').classList.contains('show'))return;
+  if($('run').classList.contains('active')&&activeBeats){
+    if(idx<activeBeats.length){activeBeats[idx]();idx++;}
+  } else if($('final').classList.contains('active')){
+    askManhal();
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();
+    if($('landing').classList.contains('active')){startRun();return;}
+    step();
+  }
+  if(e.key==='r'||e.key==='R'){location.reload();}
+  if(e.key==='Enter'){
+    if($('dcont').classList.contains('show')&&$('overlay').classList.contains('show')){$('dcont').click();}
+    else if($('noteov').classList.contains('show')){$('noabtn').click();}
+  }
+});
+</script>
+</body>
+</html>
